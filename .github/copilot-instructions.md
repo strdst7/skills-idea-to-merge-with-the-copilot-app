@@ -16,10 +16,5 @@ Project context Copilot should apply to every session in this repository.
 
 ## Persistence and hydration rules
 
-<!-- TODO (Step 2): add the two project rules this app depends on.
-     Replace this TODO with concrete guidance covering:
-       1. how bookmarks are persisted in the browser, and
-       2. where that browser-only code is allowed to run so the
-          static build never touches browser APIs. -->
-
-_TODO: complete the persistence and hydration rules above._
+- **Persistence:** bookmarks are saved in the browser only, serialised as JSON under the `mona-bookmarks` key in `localStorage`. There is no backend and no shortener service. Treat stored data as untrusted: validate that the parsed value is an array of `{ url, slug }` objects, drop malformed entries, and recover from empty, corrupted, legacy or non-array values without throwing. When clearing bookmarks, remove the same `mona-bookmarks` key.
+- **Hydration:** all browser-only code — `localStorage`, DOM wiring, slug generation — runs only behind a client-side boundary: inside the component's inline `<script>` (or an island hydrated with the `client:load` directive). Never touch `localStorage`, `window` or `document` in Astro frontmatter or during the static build/SSR pass, so `npm run build` stays green. The submit handler must call `event.preventDefault()` as its first statement so a runtime error can never fall back to a native form submit that reloads the page.
